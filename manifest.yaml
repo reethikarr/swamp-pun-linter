@@ -1,0 +1,17 @@
+manifestVersion: 1
+name: "@reethikarr/pun-linter"
+version: "2026.12.29.1"
+description: "Lint commit subject lines for style problems and score the pun opportunities. Pure function, no network. Method: lint."
+license: MIT
+repository: https://github.com/reethikarr/swamp-pun-linter
+visibility: public
+models:
+  - pun_linter.ts
+labels:
+  - git
+  - commits
+  - humor
+  - lint
+additionalFiles:
+  - extensions/docs/pun-linter/README.md
+  - extensions/docs/LICENSE
