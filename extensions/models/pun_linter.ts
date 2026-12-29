@@ -4,6 +4,7 @@ import { z } from "npm:zod@4";
 // imperative, no trailing period) and scores how pun-friendly they are.
 // Everything except `extension` is a pure function.
 
+/** Map of lowercase keyword to the pun suggested when a subject contains it. */
 export const PUNS: Record<string, string> = {
   git: "Git it? Got it.",
   merge: "Let's merge ahead, no conflict of interest.",
@@ -53,6 +54,11 @@ const IMPERATIVE_OK = new Set([
   "toggle",
 ]);
 
+/**
+ * Check one subject against the style rules.
+ * @param subject Commit subject line.
+ * @returns Problem codes: too-long, not-capitalized, trailing-period, not-imperative.
+ */
 export function checkSubject(subject: string): string[] {
   const problems: string[] = [];
   if (subject.length > MAX_SUBJECT) problems.push("too-long");
@@ -69,6 +75,7 @@ export function checkSubject(subject: string): string[] {
   return problems;
 }
 
+/** Lint one subject: rule problems plus matching pun keywords and score. */
 export function lintSubject(subject: string) {
   const lower = subject.toLowerCase();
   const matches = Object.keys(PUNS).filter((kw) =>
@@ -86,6 +93,7 @@ export function lintSubject(subject: string) {
   };
 }
 
+/** Lint many subjects, preserving input order. */
 export function lintSubjects(subjects: string[]) {
   return subjects.map(lintSubject);
 }
@@ -98,11 +106,13 @@ type Context = {
   ) => Promise<unknown>;
 };
 
+/** Swamp model definition for `@reethikarr/pun-linter`: one `lint` method and `lint` resource. */
 export const model = {
   type: "@reethikarr/pun-linter",
   version: "2026.12.29.1",
   globalArguments: z.object({}),
   resources: {
+    /** Resource spec holding the batch of lint results. */
     lint: {
       description: "Subject-line rule problems and pun opportunities",
       schema: z.object({
@@ -123,6 +133,7 @@ export const model = {
     },
   },
   methods: {
+    /** Lint commit subjects and write the results as the `lint` resource. */
     lint: {
       description:
         "Check commit subjects against the style rules and suggest puns",
